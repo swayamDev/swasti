@@ -18,32 +18,41 @@ const libreCaslonDisplay = Libre_Caslon_Display({
 
 export const metadata: Metadata = {
   title: "Swasti | AI/ML Engineer & Data Scientist",
+
   description:
-    "Portfolio of Swasti — AI/ML Engineer specializing in machine learning, deep learning, NLP, and data engineering. Building intelligent systems with Python, TensorFlow, and modern AI tools.",
-  keywords: [
-    "AI",
-    "Machine Learning",
-    "Data Science",
-    "NLP",
-    "TensorFlow",
-    "Python",
-  ],
+    "Portfolio of Swasti — AI/ML Engineer specializing in machine learning, deep learning, NLP, and data engineering.",
+
   icons: {
     icon: [
-      { url: "/favicon.ico" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
-    other: [
       {
-        rel: "mask-icon",
-        url: "/safari-pinned-tab.svg",
+        url: "/favicon-96x96.png",
+        sizes: "96x96",
+        type: "image/png",
+      },
+      {
+        url: "/favicon.svg",
+        type: "image/svg+xml",
+      },
+      {
+        url: "/favicon.ico",
+      },
+    ],
+
+    shortcut: ["/favicon.ico"],
+
+    apple: [
+      {
+        url: "/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
       },
     ],
   },
+
+  appleWebApp: {
+    title: "Swasti | AI/ML Engineer & Data Scientist",
+  },
+
   manifest: "/site.webmanifest",
 };
 
