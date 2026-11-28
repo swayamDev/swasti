@@ -3,7 +3,7 @@ type Bucket = { count: number; resetAt: number };
 /**
  * Small fixed-window, in-memory rate limiter.
  * Good enough to stop casual spam on a portfolio. On serverless hosts each
- * instance has its own memory, so limits are per instance — use a shared
+ * instance has its own memory, so limits are per instance. Use a shared
  * store (e.g. Upstash Redis) if you need a strict global limit.
  */
 export const createRateLimiter = ({

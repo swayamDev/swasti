@@ -15,7 +15,7 @@ export const SITE_CONFIG = {
   title: "Swasti | AI/ML Engineer & Data Scientist",
   shortName: "Swasti",
   description:
-    "Portfolio of Swasti — AI/ML Engineer and Data Scientist specializing in machine learning, deep learning, NLP, and data engineering.",
+    "Portfolio of Swasti, an AI/ML Engineer and Data Scientist specializing in machine learning, deep learning, NLP, and data engineering.",
   keywords: [
     "AI Engineer",
     "ML Engineer",
