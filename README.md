@@ -80,6 +80,12 @@ Until a domain is verified in Resend, messages can only be delivered to the emai
 
 Run `npm run playwright:install` once before the first browser test run. GitHub Actions runs all checks on every push and pull request.
 
+## Contributing
+
+`main` is protected: every change goes through a pull request, and all CI checks must pass before it can be merged.
+
+If a pull request changes the design on purpose, the visual regression check will fail until the reference screenshots are refreshed. Go to **Actions → Update visual baselines → Run workflow**, choose the pull request branch, and the workflow commits new screenshots and re-runs CI.
+
 ## Deployment checklist
 
 - [ ] Replace the placeholder content, photos and resume

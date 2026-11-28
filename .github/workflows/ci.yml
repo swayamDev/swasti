@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Lets the visual baselines workflow re-run CI after it pushes snapshots.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
