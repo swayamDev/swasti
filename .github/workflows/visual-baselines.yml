@@ -1,0 +1,38 @@
+name: Update visual baselines
+
+# Run manually (Actions tab → "Update visual baselines" → Run workflow) after
+# intentional design changes. Generates Linux Chromium snapshots and commits
+# them to the selected branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:visual -- --update-snapshots
+      - name: Commit snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/e2e/visual.spec.ts-snapshots
+          if git diff --cached --quiet; then
+            echo "Snapshots unchanged."
+          else
+            git commit -m "test: update visual regression baselines"
+            git push
+          fi

@@ -1,3 +1,38 @@
+/**
+ * Public URL of the deployed site, used for canonical URLs, Open Graph,
+ * the sitemap and robots.txt. Set NEXT_PUBLIC_SITE_URL in production
+ * (e.g. https://swasti.dev). Falls back to the Vercel production URL,
+ * then to localhost for local development.
+ */
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000")
+).replace(/\/+$/, "");
+
+export const SITE_CONFIG = {
+  title: "Swasti | AI/ML Engineer & Data Scientist",
+  shortName: "Swasti",
+  description:
+    "Portfolio of Swasti — AI/ML Engineer and Data Scientist specializing in machine learning, deep learning, NLP, and data engineering.",
+  keywords: [
+    "AI Engineer",
+    "ML Engineer",
+    "Machine Learning",
+    "Data Scientist",
+    "Deep Learning",
+    "NLP",
+    "Data Engineering",
+    "Python",
+    "PyTorch",
+    "TensorFlow",
+    "Portfolio",
+  ],
+  themeColor: "#000000",
+  locale: "en_US",
+};
+
 export const PERSONAL_INFO = {
   name: "Swasti",
   title: "AI/ML Engineer & Data Scientist",

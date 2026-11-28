@@ -21,11 +21,17 @@ const About = () => {
             <div className="flex flex-col gap-8">
               <FadeIn delay={60}>
                 <div className="border-primary/30 bg-primary/10 inline-flex w-fit items-center gap-2.5 rounded-full border px-5 py-2.5">
-                  <HiOutlineCpuChip className="text-primary size-4" />
+                  <HiOutlineCpuChip
+                    className="text-primary size-4"
+                    aria-hidden="true"
+                  />
                   <span className="text-primary text-sm font-medium">
                     AI/ML Engineer & Data Scientist
                   </span>
-                  <HiOutlineSparkles className="text-primary size-4" />
+                  <HiOutlineSparkles
+                    className="text-primary size-4"
+                    aria-hidden="true"
+                  />
                 </div>
               </FadeIn>
 
@@ -49,11 +55,11 @@ const About = () => {
               </FadeIn>
 
               <FadeIn delay={300}>
-                <div className="grid grid-cols-3 gap-8">
-                  {ABOUT_STATS.map((stat, index) => (
-                    <div key={index} className="relative">
-                      <div className="from-primary via-primary/50 to-primary/20 absolute top-0 -left-4 h-full w-1 rounded-full bg-linear-to-b" />
-                      <div className="mb-2 font-mono text-3xl font-normal text-white">
+                <div className="grid grid-cols-3 gap-4 pl-4 sm:gap-8">
+                  {ABOUT_STATS.map((stat) => (
+                    <div key={stat.label} className="relative">
+                      <div className="from-primary via-primary/50 to-primary/20 absolute top-0 -left-3 h-full w-1 rounded-full bg-linear-to-b sm:-left-4" />
+                      <div className="mb-2 font-mono text-2xl font-normal text-white sm:text-3xl">
                         {stat.value}
                       </div>
                       <p className="text-sm leading-snug text-white/60">
@@ -65,13 +71,18 @@ const About = () => {
               </FadeIn>
 
               <FadeIn delay={400}>
-                <button
-                  onClick={() => window.open(PERSONAL_INFO.resume, "_blank")}
-                  className="group inline-flex w-fit items-center gap-3 rounded-full bg-white px-8 py-4 text-base font-medium text-black transition-all duration-300 hover:bg-white/90"
+                <a
+                  href={PERSONAL_INFO.resume}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex w-fit items-center gap-3 rounded-full bg-white px-8 py-4 text-base font-medium text-black transition-colors duration-300 hover:bg-white/90"
                 >
-                  <HiArrowDownTray className="size-5 transition-transform duration-300 group-hover:translate-y-0.5" />
+                  <HiArrowDownTray
+                    className="size-5 transition-transform duration-300 group-hover:translate-y-0.5"
+                    aria-hidden="true"
+                  />
                   Download Resume
-                </button>
+                </a>
               </FadeIn>
             </div>
           </div>
@@ -84,7 +95,10 @@ const About = () => {
                 <div className="hover:border-primary/30 relative rounded-2xl border border-white/10 bg-white/5 p-6 transition-all duration-300">
                   <div className="flex items-start gap-4">
                     <div className="bg-primary/10 rounded-xl p-3">
-                      <HiOutlineCpuChip className="text-primary size-6" />
+                      <HiOutlineCpuChip
+                        className="text-primary size-6"
+                        aria-hidden="true"
+                      />
                     </div>
                     <div className="flex-1">
                       <h3 className="mb-2 text-lg tracking-wide text-white">
@@ -103,7 +117,10 @@ const About = () => {
                 <div className="from-primary/10 to-primary/5 absolute inset-0 rounded-2xl bg-linear-to-br opacity-50 blur-xl transition-opacity duration-300 group-hover:opacity-75" />
                 <div className="hover:border-primary/30 relative h-full rounded-2xl border border-white/10 bg-white/5 p-6 transition-all duration-300">
                   <div className="bg-primary/10 mb-4 w-fit rounded-xl p-3">
-                    <HiOutlineSparkles className="text-primary size-5" />
+                    <HiOutlineSparkles
+                      className="text-primary size-5"
+                      aria-hidden="true"
+                    />
                   </div>
                   <h3 className="mb-2 text-lg tracking-wide text-white">
                     Research-Driven
@@ -118,7 +135,10 @@ const About = () => {
                 <div className="from-primary/10 to-primary/5 absolute inset-0 rounded-2xl bg-linear-to-br opacity-50 blur-xl transition-opacity duration-300 group-hover:opacity-75" />
                 <div className="hover:border-primary/30 relative h-full rounded-2xl border border-white/10 bg-white/5 p-6 transition-all duration-300">
                   <div className="bg-primary/10 mb-4 w-fit rounded-xl p-3">
-                    <HiOutlineLightBulb className="text-primary size-5" />
+                    <HiOutlineLightBulb
+                      className="text-primary size-5"
+                      aria-hidden="true"
+                    />
                   </div>
                   <h3 className="mb-2 text-lg tracking-wide text-white">
                     Data-First Thinking
@@ -177,9 +197,12 @@ const About = () => {
               {techStack.map((skill, index) => (
                 <div
                   key={index}
-                  className="group hover:border-primary/50 relative flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-6 transition-all duration-300 hover:scale-105 hover:bg-white/10"
+                  className="group hover:border-primary/50 relative flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 transition-all duration-300 hover:scale-105 hover:bg-white/10 sm:p-6"
                 >
-                  <skill.icon className="text-primary text-3xl" />
+                  <skill.icon
+                    className="text-primary text-3xl"
+                    aria-hidden="true"
+                  />
                   <div className="text-center text-sm font-medium text-white/80">
                     {skill.name}
                   </div>

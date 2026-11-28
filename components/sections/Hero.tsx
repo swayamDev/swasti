@@ -12,7 +12,6 @@ import { HiChevronDown, HiSparkles } from "react-icons/hi2";
 import RadialGradientBackground from "../backgrounds/RadialGradientBackground";
 import FadeIn from "../animations/FadeIn";
 import { PERSONAL_INFO, STATS } from "@/utils/constants";
-import { scrollToSection } from "@/hooks/useScrollSpy";
 
 const techIcons = [SiPython, SiTensorflow, SiPytorch, SiScikitlearn, SiPandas];
 
@@ -20,17 +19,20 @@ const Hero = () => {
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen items-center overflow-hidden bg-black"
+      className="relative flex min-h-svh items-center overflow-hidden bg-black"
     >
       <RadialGradientBackground variant="hero" />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 pb-20 sm:px-6 lg:px-8 lg:pt-20">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           {/* LEFT COLUMN */}
           <div className="text-left">
             <FadeIn delay={0}>
               <div className="from-primary/10 via-primary/15 to-primary/20 border-primary/20 mb-8 inline-flex items-center gap-2.5 rounded-full border bg-linear-to-r px-4.5 py-2.75">
-                <HiSparkles className="size-4 text-white" />
+                <HiSparkles
+                  className="size-4 shrink-0 text-white"
+                  aria-hidden="true"
+                />
                 <span className="text-xs tracking-wide text-white md:text-sm">
                   {PERSONAL_INFO.title} · Based in {PERSONAL_INFO.location}
                 </span>
@@ -51,32 +53,30 @@ const Hero = () => {
             </FadeIn>
 
             <FadeIn delay={300}>
-              <button
-                onClick={() => scrollToSection("contact")}
-                className="mb-12 inline-flex items-center gap-2"
+              <a
+                href="#contact"
+                className="mb-12 inline-flex items-center gap-2 rounded-full border border-white bg-white px-7 py-3.5 text-base font-medium text-[#212121] transition-colors duration-300 hover:bg-gray-100"
               >
-                <div className="rounded-full border border-white bg-white px-7 py-3.5 text-base font-medium text-[#212121] transition-all duration-300 hover:bg-gray-100">
-                  Get in Touch
-                </div>
-              </button>
+                Get in Touch
+              </a>
             </FadeIn>
 
             <FadeIn delay={400}>
-              <div className="grid max-w-full grid-cols-2 gap-10 md:grid-cols-4">
-                {STATS.map((stat, index) => (
+              <dl className="grid max-w-full grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+                {STATS.map((stat) => (
                   <div
-                    key={index}
-                    className="border-r border-white/50 pr-10 text-left last:border-r-0"
+                    key={stat.label}
+                    className="flex flex-col-reverse border-l border-white/30 pl-4 text-left"
                   >
-                    <div className="text-primary mb-4 font-mono text-2xl font-normal">
-                      {stat.value}
-                    </div>
-                    <div className="text-sm leading-snug text-white">
+                    <dt className="text-sm leading-snug text-white">
                       {stat.label}
-                    </div>
+                    </dt>
+                    <dd className="text-primary mb-2 font-mono text-2xl font-normal sm:mb-4">
+                      {stat.value}
+                    </dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             </FadeIn>
           </div>
 
@@ -93,28 +93,33 @@ const Hero = () => {
                 <div className="relative m-px h-[calc(100%-2px)] overflow-hidden rounded-2xl">
                   <Image
                     src="/hero.webp"
-                    alt="Swasti — AI/ML Engineer"
+                    alt={`${PERSONAL_INFO.name} — ${PERSONAL_INFO.title}`}
                     fill
-                    priority
+                    loading="eager"
+                    fetchPriority="high"
                     className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 500px"
+                    sizes="(max-width: 540px) 100vw, 500px"
                   />
                 </div>
 
                 {/* Tech Icons */}
-                <div className="absolute bottom-6 left-6 z-20">
-                  <FadeIn delay={500}>
-                    <div className="flex items-center gap-4 rounded-full border border-white/10 bg-black/40 px-6 py-3 backdrop-blur-sm">
-                      {techIcons.map((Icon, i) => (
-                        <div
-                          key={i}
-                          className="flex size-6 items-center justify-center transition-transform duration-300 hover:scale-110"
-                        >
-                          <Icon className="text-primary size-full" />
-                        </div>
-                      ))}
-                    </div>
-                  </FadeIn>
+                <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 sm:bottom-6 sm:left-6 sm:translate-x-0">
+                  <div
+                    className="flex items-center gap-3 rounded-full border border-white/10 bg-black/40 px-5 py-3 backdrop-blur-sm sm:gap-4 sm:px-6"
+                    aria-hidden="true"
+                  >
+                    {techIcons.map((Icon, i) => (
+                      <div
+                        key={i}
+                        className="flex size-6 items-center justify-center transition-transform duration-300 hover:scale-110"
+                      >
+                        <Icon
+                          className="text-primary size-full"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -123,8 +128,11 @@ const Hero = () => {
       </div>
 
       {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <HiChevronDown className="size-6 text-white/50" />
+      <div
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 animate-bounce sm:block"
+        aria-hidden="true"
+      >
+        <HiChevronDown className="size-6 text-white/50" aria-hidden="true" />
       </div>
     </section>
   );

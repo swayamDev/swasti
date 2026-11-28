@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  # Set this repository variable to your production URL for canonical/OG tags.
+  NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000' }}
+
+jobs:
+  quality:
+    name: Lint, types & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: coverage
+          path: coverage
+          retention-days: 7
+
+  e2e:
+    name: E2E (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    needs: quality
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          [chromium, firefox, webkit, mobile-chrome, mobile-safari, tablet]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Playwright browser
+        run: |
+          case "${{ matrix.project }}" in
+            firefox) npx playwright install --with-deps firefox ;;
+            webkit|mobile-safari|tablet) npx playwright install --with-deps webkit ;;
+            *) npx playwright install --with-deps chromium ;;
+          esac
+      - run: npx playwright test --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report
+          retention-days: 7
+
+  visual:
+    name: Visual regression
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v5
+      # Skipped until baselines exist (create them with the "Update visual baselines" workflow).
+      - id: baselines
+        run: |
+          if ls tests/e2e/visual.spec.ts-snapshots/*.png >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No visual baselines yet; skipping."
+          fi
+      - uses: actions/setup-node@v5
+        if: steps.baselines.outputs.exists == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.baselines.outputs.exists == 'true'
+        run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - if: steps.baselines.outputs.exists == 'true'
+        run: npm run test:visual
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: visual-diff
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Lighthouse (mobile)
+        run: npm run test:lighthouse
+      - name: Lighthouse (desktop)
+        run: npm run test:lighthouse:desktop
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          retention-days: 7

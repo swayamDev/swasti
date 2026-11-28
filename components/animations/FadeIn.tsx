@@ -1,55 +1,71 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 
 interface FadeInProps {
   children: React.ReactNode;
+  /** Stagger delay in ms once the element scrolls into view. */
   delay?: number;
+  /** Animation duration in ms. */
   duration?: number;
-  threshold?: number;
+  className?: string;
 }
 
-const FadeIn: React.FC<FadeInProps> = ({
+/**
+ * Progressive fade-in on scroll.
+ * - Server HTML is always visible, so content never waits for JavaScript
+ *   and above-the-fold text is never delayed (good for LCP).
+ * - After hydration, only elements still *below* the fold are hidden and
+ *   then revealed when they scroll into view — nothing animates during load.
+ * - Skipped entirely for `prefers-reduced-motion: reduce`.
+ * Classes are toggled directly on the DOM node to avoid re-renders.
+ */
+const FadeIn = ({
   children,
   delay = 0,
   duration = 500,
-  threshold = 0.1,
-}) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const elementRef = useRef<HTMLDivElement>(null);
+  className = "",
+}: FadeInProps) => {
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const element = elementRef.current;
-    if (!element) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    // Already on screen: leave it as server-rendered.
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
 
+    el.classList.add("fade-pending");
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !isVisible) {
-          setIsVisible(true);
-        }
+        if (!entry.isIntersecting) return;
+        el.classList.remove("fade-pending");
+        el.classList.add("fade-reveal");
+        observer.disconnect();
       },
-      {
-        threshold,
-        rootMargin: "0px 0px 50px 0px",
-      },
+      { rootMargin: "0px 0px -8% 0px" },
     );
-
-    observer.observe(element);
+    observer.observe(el);
 
     return () => {
-      observer.unobserve(element);
+      observer.disconnect();
+      el.classList.remove("fade-pending");
     };
-  }, [threshold, isVisible]);
+  }, []);
 
   return (
     <div
-      ref={elementRef}
-      className={isVisible ? "animate-fadeIn" : "opacity-0"}
-      style={{
-        animationDelay: isVisible ? `${delay}ms` : "0ms",
-        animationDuration: `${duration}ms`,
-        animationFillMode: "both",
-      }}
+      ref={ref}
+      data-fade-in=""
+      className={className || undefined}
+      style={
+        {
+          "--fade-delay": `${delay}ms`,
+          "--fade-duration": `${duration}ms`,
+        } as React.CSSProperties
+      }
     >
       {children}
     </div>

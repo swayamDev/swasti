@@ -7,13 +7,15 @@ import Projects from "@/components/sections/Projects";
 import Services from "@/components/sections/Services";
 import Skills from "@/components/sections/Skills";
 import Testimonials from "@/components/sections/Testimonials";
+import JsonLd from "@/components/seo/JsonLd";
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-black">
+      <JsonLd />
       <Header />
 
-      <main>
+      <main id="main-content">
         <Hero />
         <About />
         <Skills />

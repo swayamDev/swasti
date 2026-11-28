@@ -31,7 +31,10 @@ const Services = () => {
         <FadeIn delay={0}>
           <div className="mb-16 text-center">
             <div className="border-primary/30 bg-primary/10 mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2">
-              <HiOutlineWrenchScrewdriver className="text-primary size-4" />
+              <HiOutlineWrenchScrewdriver
+                className="text-primary size-4"
+                aria-hidden="true"
+              />
               <span className="text-primary text-sm font-medium tracking-wider">
                 What I Offer
               </span>
@@ -57,7 +60,10 @@ const Services = () => {
                 <div className="group hover:border-primary/30 relative flex h-full min-h-64 flex-col rounded-3xl border border-white/10 bg-white/5 p-8 transition-all duration-300">
                   <div className="mb-6">
                     <div className="bg-primary/20 border-primary/30 flex size-16 items-center justify-center rounded-2xl border transition-transform duration-300 group-hover:scale-110">
-                      <IconComponent className="text-primary size-8" />
+                      <IconComponent
+                        className="text-primary size-8"
+                        aria-hidden="true"
+                      />
                     </div>
                   </div>
 
@@ -87,7 +93,10 @@ const Services = () => {
                 <div className="group hover:border-primary/30 relative h-full rounded-2xl border border-white/10 bg-white/5 p-6 transition-all duration-300">
                   <div className="mb-4">
                     <div className="bg-primary/20 border-primary/30 flex size-12 items-center justify-center rounded-xl border transition-transform duration-300 group-hover:scale-110">
-                      <IconComponent className="text-primary size-6" />
+                      <IconComponent
+                        className="text-primary size-6"
+                        aria-hidden="true"
+                      />
                     </div>
                   </div>
 

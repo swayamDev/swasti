@@ -24,7 +24,7 @@ const Skills = () => {
       skills.find((s) => s.name === "FastAPI"),
       skills.find((s) => s.name === "Apache Spark"),
       skills.find((s) => s.name === "MLOps & Docker"),
-      skills.find((s) => s.name === "AWS Cloud"),
+      skills.find((s) => s.name === "Cloud Platforms"),
     ].filter(Boolean) as typeof skills,
   };
 
@@ -57,7 +57,10 @@ const Skills = () => {
         <FadeIn delay={100}>
           <div className="mb-16 text-center">
             <div className="border-primary/30 bg-primary/10 mx-auto mb-6 inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2">
-              <HiOutlineSparkles className="text-primary size-4" />
+              <HiOutlineSparkles
+                className="text-primary size-4"
+                aria-hidden="true"
+              />
               <span className="text-primary text-sm font-medium">
                 My Expertise
               </span>
@@ -94,7 +97,10 @@ const Skills = () => {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
                               <div className="rounded-lg bg-white/5 p-2">
-                                <IconComponent className="text-primary size-4" />
+                                <IconComponent
+                                  className="text-primary size-4"
+                                  aria-hidden="true"
+                                />
                               </div>
                               <div>
                                 <div className="text-sm font-medium text-white">
