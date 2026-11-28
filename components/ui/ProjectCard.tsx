@@ -35,7 +35,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
           alt={title}
           fill
           className="object-cover transition-transform duration-700 group-hover:scale-110"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px"
         />
 
         {/* Overlay */}
@@ -51,7 +51,10 @@ const ProjectCard = ({ project }: { project: Project }) => {
               aria-label={`View demo of ${title}`}
               className="hover:bg-primary/30 hover:border-primary/50 rounded-lg border border-white/20 bg-white/10 p-2.5 backdrop-blur-md transition-all duration-300 hover:scale-110"
             >
-              <HiArrowTopRightOnSquare className="size-4 text-white" />
+              <HiArrowTopRightOnSquare
+                className="size-4 text-white"
+                aria-hidden="true"
+              />
             </Link>
           )}
 
@@ -63,7 +66,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
               aria-label={`View source code of ${title}`}
               className="hover:bg-primary/30 hover:border-primary/50 rounded-lg border border-white/20 bg-white/10 p-2.5 backdrop-blur-md transition-all duration-300 hover:scale-110"
             >
-              <FaGithub className="size-4 text-white" />
+              <FaGithub className="size-4 text-white" aria-hidden="true" />
             </Link>
           )}
         </div>
@@ -104,7 +107,10 @@ const ProjectCard = ({ project }: { project: Project }) => {
         {/* Metrics */}
         {metrics && (
           <div className="flex items-center gap-2 border-t border-white/10 pt-3">
-            <HiArrowTrendingUp className="size-4 shrink-0 text-green-400" />
+            <HiArrowTrendingUp
+              className="size-4 shrink-0 text-green-400"
+              aria-hidden="true"
+            />
             <p className="text-sm font-medium text-green-400">{metrics}</p>
           </div>
         )}

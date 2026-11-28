@@ -7,11 +7,7 @@ import {
 } from "react-icons/hi2";
 
 export type Category =
-  | "All"
-  | "AI/ML"
-  | "Data Engineering"
-  | "Analytics"
-  | "NLP";
+  "All" | "AI/ML" | "Data Engineering" | "Analytics" | "NLP";
 
 export type Project = {
   id: number;

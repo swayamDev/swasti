@@ -2,52 +2,40 @@
 
 import Image from "next/image";
 import { testimonials, testimonialStats } from "@/data";
-import { useState, useRef } from "react";
-import {
-  HiChevronLeft,
-  HiChevronRight,
-  HiOutlineChatBubbleLeftRight,
-  HiStar,
-} from "react-icons/hi2";
+import { useCarousel } from "@/hooks/useCarousel";
+import { HiOutlineChatBubbleLeftRight, HiStar } from "react-icons/hi2";
 import FadeIn from "../animations/FadeIn";
+import CarouselControls from "../ui/CarouselControls";
 import { FaQuoteLeft } from "react-icons/fa";
 
 const Testimonials = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-
-  const scrollToIndex = (index: number) => {
-    setCurrentIndex(index);
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTo({
-        left: scrollContainerRef.current.offsetWidth * index,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const nextTestimonial = () =>
-    scrollToIndex((currentIndex + 1) % testimonials.length);
-  const prevTestimonial = () =>
-    scrollToIndex(
-      (currentIndex - 1 + testimonials.length) % testimonials.length,
-    );
+  const {
+    ref: carouselRef,
+    index: carouselIndex,
+    pageCount,
+    scrollToIndex,
+    next,
+    prev,
+  } = useCarousel<HTMLDivElement>(testimonials.length);
 
   return (
     <section
       id="testimonials"
       className="relative overflow-hidden bg-black py-20"
     >
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
         <div className="bg-primary/10 absolute top-1/2 left-1/2 size-96 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90 blur-3xl" />
       </div>
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <FadeIn delay={0}>
-          <div className="mb-16 text-center">
+          <div className="mb-12 text-center sm:mb-16">
             <div className="border-primary/30 bg-primary/10 mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2">
-              <HiOutlineChatBubbleLeftRight className="text-primary size-4" />
+              <HiOutlineChatBubbleLeftRight
+                className="text-primary size-4"
+                aria-hidden="true"
+              />
               <span className="text-primary text-sm font-medium tracking-wider">
                 Testimonials
               </span>
@@ -65,55 +53,67 @@ const Testimonials = () => {
 
         {/* Carousel */}
         <FadeIn delay={100}>
-          <div className="relative">
+          <div
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Client testimonials"
+          >
             <div
-              ref={scrollContainerRef}
-              className="overflow-x-hidden scroll-smooth"
-              style={{ scrollSnapType: "x mandatory" }}
+              ref={carouselRef}
+              className="hide-scrollbar snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
+              tabIndex={0}
+              aria-label="Testimonials list, scroll horizontally"
             >
-              <div className="flex">
+              <ul className="flex">
                 {testimonials.map((testimonial, index) => (
-                  <div
+                  <li
                     key={testimonial.id}
-                    className="w-full shrink-0 px-4"
-                    style={{ scrollSnapAlign: "start" }}
+                    data-carousel-item=""
+                    aria-roledescription="slide"
+                    aria-label={`${index + 1} of ${testimonials.length}`}
+                    className="w-full shrink-0 snap-start sm:px-4"
                   >
-                    <div className="mx-auto max-w-4xl">
+                    <figure className="mx-auto max-w-4xl">
                       <div className="flex flex-col items-stretch gap-6 md:flex-row">
                         {/* Image */}
                         <div className="relative w-full md:w-1/3">
-                          <div className="relative h-72 overflow-hidden rounded-xl">
+                          <div className="relative h-64 overflow-hidden rounded-xl sm:h-72">
                             <Image
                               src={testimonial.image}
                               alt={`${testimonial.name} — ${testimonial.role}`}
                               fill
                               className="object-cover grayscale transition-all duration-500 hover:grayscale-0"
-                              sizes="(max-width: 768px) 100vw, 33vw"
+                              sizes="(max-width: 768px) 100vw, 300px"
                             />
 
                             {/* Stat badge */}
-                            <div className="absolute right-4 bottom-4 left-4">
-                              <div className="rounded-xl bg-black/60 p-4 shadow-lg backdrop-blur-sm">
-                                <div className="text-primary mb-1 text-2xl font-semibold">
-                                  {testimonialStats[index]?.value}
-                                </div>
-                                <div className="text-sm font-semibold text-gray-100">
-                                  {testimonialStats[index]?.label}
+                            {testimonialStats[index] && (
+                              <div className="absolute right-4 bottom-4 left-4">
+                                <div className="rounded-xl bg-black/60 p-4 shadow-lg backdrop-blur-sm">
+                                  <div className="text-primary mb-1 text-2xl font-semibold">
+                                    {testimonialStats[index].value}
+                                  </div>
+                                  <div className="text-sm font-semibold text-gray-100">
+                                    {testimonialStats[index].label}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
+                            )}
                           </div>
                         </div>
 
-                        <div className="flex flex-1 flex-col justify-between py-4">
-                          <div className="mb-6">
-                            <FaQuoteLeft className="text-primary mb-4 size-7 opacity-50" />
+                        <div className="flex flex-1 flex-col justify-between md:py-4">
+                          <blockquote className="mb-6">
+                            <FaQuoteLeft
+                              className="text-primary mb-4 size-7 opacity-50"
+                              aria-hidden="true"
+                            />
                             <p className="text-lg leading-relaxed text-white md:text-xl">
                               &ldquo;{testimonial.quote}&rdquo;
                             </p>
-                          </div>
+                          </blockquote>
 
-                          <div className="flex items-center justify-between">
+                          <figcaption className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                               <div className="mb-1 font-medium text-white">
                                 {testimonial.name}
@@ -122,55 +122,38 @@ const Testimonials = () => {
                                 {testimonial.role}, {testimonial.company}
                               </div>
                             </div>
-                            <div className="flex gap-1">
-                              {[...Array(testimonial.rating)].map((_, i) => (
-                                <HiStar
-                                  key={i}
-                                  className="fill-primary text-primary size-4"
-                                />
-                              ))}
+                            <div
+                              className="flex gap-1"
+                              role="img"
+                              aria-label={`Rated ${testimonial.rating} out of 5`}
+                            >
+                              {Array.from({ length: testimonial.rating }).map(
+                                (_, i) => (
+                                  <HiStar
+                                    key={i}
+                                    className="fill-primary text-primary size-4"
+                                    aria-hidden="true"
+                                  />
+                                ),
+                              )}
                             </div>
-                          </div>
+                          </figcaption>
                         </div>
                       </div>
-                    </div>
-                  </div>
+                    </figure>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
 
-            {/* Dot indicators */}
-            <div className="mt-10 flex items-center justify-center gap-2">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => scrollToIndex(index)}
-                  aria-label={`Go to testimonial ${index + 1}`}
-                  className={`rounded-full transition-all duration-300 ${
-                    index === currentIndex
-                      ? "h-2 w-6 bg-white"
-                      : "h-2 w-2 bg-white/30 hover:bg-white/50"
-                  }`}
-                />
-              ))}
-            </div>
-
-            {/* Arrow buttons */}
-            <button
-              onClick={prevTestimonial}
-              aria-label="Previous testimonial"
-              className="absolute top-1/2 left-0 z-10 flex size-10 -translate-x-2 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-sm transition-all duration-300 hover:bg-white/20 lg:size-12 lg:-translate-x-4"
-            >
-              <HiChevronLeft className="size-6 text-white" />
-            </button>
-
-            <button
-              onClick={nextTestimonial}
-              aria-label="Next testimonial"
-              className="absolute top-1/2 right-0 z-10 flex size-10 translate-x-2 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-sm transition-all duration-300 hover:bg-white/20 lg:size-12 lg:translate-x-4"
-            >
-              <HiChevronRight className="size-6 text-white" />
-            </button>
+            <CarouselControls
+              label="testimonials"
+              count={pageCount}
+              index={carouselIndex}
+              onSelect={scrollToIndex}
+              onPrev={() => prev(true)}
+              onNext={() => next(true)}
+            />
           </div>
         </FadeIn>
       </div>

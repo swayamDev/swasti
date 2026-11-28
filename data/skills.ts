@@ -117,12 +117,3 @@ export const skills: Skill[] = [
     experience: "1+ year",
   },
 ];
-
-export const skillsForChart = [
-  { name: "Data Analysis", value: 92 },
-  { name: "Machine Learning", value: 88 },
-  { name: "Deep Learning", value: 80 },
-  { name: "NLP", value: 82 },
-  { name: "Data Engineering", value: 76 },
-  { name: "MLOps", value: 68 },
-];

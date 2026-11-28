@@ -147,8 +147,42 @@
   }
 }
 
-.animate-fadeIn {
-  animation: fadeIn 0.5s ease-out;
+/* <FadeIn>: added by JS only to below-the-fold content, never during load. */
+.fade-pending {
+  opacity: 0;
+}
+
+.fade-reveal {
+  animation: fadeIn var(--fade-duration, 500ms) ease-out both;
+  animation-delay: var(--fade-delay, 0ms);
+}
+
+/* Offset in-page anchor targets for the fixed header. */
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .fade-pending {
+    opacity: 1 !important;
+  }
+
+  .fade-reveal {
+    animation: none !important;
+  }
 }
 
 .animate-pulse {

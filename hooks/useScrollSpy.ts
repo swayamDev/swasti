@@ -1,53 +1,53 @@
 import { useEffect, useState } from "react";
 
+/**
+ * Returns the id of the section currently under the scroll position
+ * (scrollY + offset). Returns "" when no section matches (e.g. the hero).
+ * Pass a stable `sectionIds` array (module-level constant or memoized).
+ */
 export const useScrollSpy = (sectionIds: string[], offset: number = 100) => {
   const [activeSection, setActiveSection] = useState<string>("");
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + offset;
+    let frame = 0;
 
-      // Find the current section (loop backwards for proper priority)
+    const update = () => {
+      frame = 0;
+      const scrollPosition = window.scrollY + offset;
+      let current = "";
+
+      // Loop backwards so later sections win when they overlap.
       for (let i = sectionIds.length - 1; i >= 0; i--) {
         const section = document.getElementById(sectionIds[i]);
-        if (section) {
-          const sectionTop = section.offsetTop;
-          const sectionHeight = section.offsetHeight;
+        if (!section) continue;
 
-          if (
-            scrollPosition >= sectionTop &&
-            scrollPosition < sectionTop + sectionHeight
-          ) {
-            setActiveSection(sectionIds[i]);
-            break;
-          }
+        const { offsetTop, offsetHeight } = section;
+        if (
+          scrollPosition >= offsetTop &&
+          scrollPosition < offsetTop + offsetHeight
+        ) {
+          current = sectionIds[i];
+          break;
         }
       }
+
+      setActiveSection(current);
     };
 
-    // Initial call to set active section on mount
-    handleScroll();
+    const handleScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
 
-    // Add scroll event listener
+    update();
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
 
-    // Cleanup
     return () => {
+      if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
     };
-  }, [sectionIds, offset]); // Dependencies
+  }, [sectionIds, offset]);
 
   return activeSection;
-};
-
-// Smooth scroll to a section
-export const scrollToSection = (sectionId: string, offset: number = 80) => {
-  const section = document.getElementById(sectionId);
-  if (section) {
-    const top = section.offsetTop - offset;
-    window.scrollTo({
-      top,
-      behavior: "smooth",
-    });
-  }
 };

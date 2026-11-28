@@ -5,7 +5,6 @@ import { FaGithub, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 import { HiHeart } from "react-icons/hi2";
 
 import { PERSONAL_INFO, SOCIAL_LINKS, NAV_LINKS } from "@/utils/constants";
-import { scrollToSection } from "@/hooks/useScrollSpy";
 import FadeIn from "../animations/FadeIn";
 import { HiOutlineMail } from "react-icons/hi";
 import { LuMapPinned } from "react-icons/lu";
@@ -29,9 +28,9 @@ const Footer = () => {
           {/* Brand + Contact */}
           <FadeIn delay={0}>
             <div>
-              <h3 className="from-primary/80 via-primary to-primary/80 mb-4 bg-linear-to-r bg-clip-text font-sans text-3xl font-bold text-transparent">
+              <p className="from-primary/80 via-primary to-primary/80 mb-4 bg-linear-to-r bg-clip-text font-sans text-3xl font-bold text-transparent">
                 {PERSONAL_INFO.name}
-              </h3>
+              </p>
 
               <p className="mb-6 text-sm leading-relaxed text-white/60">
                 {PERSONAL_INFO.tagline}
@@ -43,16 +42,22 @@ const Footer = () => {
                   className="group hover:border-primary/30 flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 transition-all duration-300 hover:bg-white/10"
                 >
                   <div className="bg-primary/10 rounded-lg p-2">
-                    <HiOutlineMail className="text-primary size-4" />
+                    <HiOutlineMail
+                      className="text-primary size-4"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <span className="text-sm text-white/70 transition-colors group-hover:text-white">
+                  <span className="text-sm break-all text-white/70 transition-colors group-hover:text-white">
                     {PERSONAL_INFO.email}
                   </span>
                 </Link>
 
                 <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
                   <div className="bg-primary/10 rounded-lg p-2">
-                    <LuMapPinned className="text-primary size-4" />
+                    <LuMapPinned
+                      className="text-primary size-4"
+                      aria-hidden="true"
+                    />
                   </div>
                   <span className="text-sm text-white/70">
                     {PERSONAL_INFO.location}
@@ -65,20 +70,23 @@ const Footer = () => {
           {/* Quick Links */}
           <FadeIn delay={100}>
             <div>
-              <h4 className="mb-6 text-lg tracking-wide text-white">
+              <h2 className="mb-6 font-serif text-lg tracking-wide text-white">
                 Quick Links
-              </h4>
+              </h2>
 
               <ul className="space-y-3">
                 {NAV_LINKS.map((link) => (
                   <li key={link.id}>
-                    <button
-                      onClick={() => scrollToSection(link.id)}
-                      className="group hover:text-primary flex items-center gap-2 text-white/60 transition-all duration-300"
+                    <a
+                      href={`#${link.id}`}
+                      className="group hover:text-primary inline-flex min-h-6 items-center gap-2 py-1 text-white/60 transition-colors duration-300"
                     >
-                      <div className="group-hover:bg-primary h-1.5 w-1.5 rounded-full bg-white/30 transition-all duration-300 group-hover:w-2" />
+                      <span
+                        aria-hidden="true"
+                        className="group-hover:bg-primary h-1.5 w-1.5 rounded-full bg-white/30 transition-all duration-300 group-hover:w-2"
+                      />
                       <span className="text-sm">{link.label}</span>
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -88,9 +96,9 @@ const Footer = () => {
           {/* Social */}
           <FadeIn delay={200}>
             <div>
-              <h4 className="mb-6 text-lg tracking-wide text-white">
+              <h2 className="mb-6 font-serif text-lg tracking-wide text-white">
                 Connect With Me
-              </h4>
+              </h2>
 
               <p className="mb-6 text-sm leading-relaxed text-white/60">
                 Let&apos;s connect and build something impactful together with
@@ -109,7 +117,10 @@ const Footer = () => {
                       aria-label={item.label}
                       className="group hover:border-primary/50 relative rounded-xl border border-white/10 bg-white/5 p-4 transition-all duration-300 hover:scale-110 hover:bg-white/10"
                     >
-                      <Icon className="group-hover:text-primary size-5 text-white/60 transition-colors duration-300" />
+                      <Icon
+                        className="group-hover:text-primary size-5 text-white/60 transition-colors duration-300"
+                        aria-hidden="true"
+                      />
                       <div className="from-primary/0 to-primary/0 group-hover:from-primary/10 group-hover:to-primary/10 pointer-events-none absolute inset-0 rounded-xl bg-linear-to-br transition-all duration-300" />
                     </Link>
                   );
@@ -129,7 +140,10 @@ const Footer = () => {
 
               <p className="flex items-center gap-1 text-sm text-white/50">
                 Built with
-                <HiHeart className="text-primary fill-primary size-4 animate-pulse" />
+                <HiHeart
+                  className="text-primary fill-primary size-4 animate-pulse"
+                  aria-hidden="true"
+                />
                 by
                 <Link
                   href="https://swayam.io"
