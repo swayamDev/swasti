@@ -80,7 +80,7 @@ const Testimonials = () => {
                           <div className="relative h-64 overflow-hidden rounded-xl sm:h-72">
                             <Image
                               src={testimonial.image}
-                              alt={`${testimonial.name} — ${testimonial.role}`}
+                              alt={`${testimonial.name}, ${testimonial.role}`}
                               fill
                               className="object-cover grayscale transition-all duration-500 hover:grayscale-0"
                               sizes="(max-width: 768px) 100vw, 300px"

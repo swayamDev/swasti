@@ -146,7 +146,7 @@ const Footer = () => {
                 />
                 by
                 <Link
-                  href="https://swayam.io"
+                  href="https://swayam.space"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-primary transition"

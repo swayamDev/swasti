@@ -93,7 +93,7 @@ const Hero = () => {
                 <div className="relative m-px h-[calc(100%-2px)] overflow-hidden rounded-2xl">
                   <Image
                     src="/hero.webp"
-                    alt={`${PERSONAL_INFO.name} — ${PERSONAL_INFO.title}`}
+                    alt={`${PERSONAL_INFO.name}, ${PERSONAL_INFO.title}`}
                     fill
                     loading="eager"
                     fetchPriority="high"

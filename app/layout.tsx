@@ -21,7 +21,7 @@ const libreCaslonDisplay = Libre_Caslon_Display({
 
 // Icons come from the file conventions in app/ (favicon.ico, icon0.svg,
 // icon1.png, apple-icon.png), the manifest from app/manifest.ts and the
-// share image from app/opengraph-image.tsx — Next.js links them automatically.
+// share image from app/opengraph-image.tsx; Next.js links them automatically.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {

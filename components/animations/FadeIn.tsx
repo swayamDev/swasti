@@ -16,7 +16,7 @@ interface FadeInProps {
  * - Server HTML is always visible, so content never waits for JavaScript
  *   and above-the-fold text is never delayed (good for LCP).
  * - After hydration, only elements still *below* the fold are hidden and
- *   then revealed when they scroll into view — nothing animates during load.
+ *   then revealed when they scroll into view, so nothing animates during load.
  * - Skipped entirely for `prefers-reduced-motion: reduce`.
  * Classes are toggled directly on the DOM node to avoid re-renders.
  */
