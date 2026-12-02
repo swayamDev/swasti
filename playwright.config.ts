@@ -43,8 +43,11 @@ export default defineConfig({
         command: `npx next start -p ${PORT}`,
         url: baseURL,
         reuseExistingServer: !process.env.CI,
-        // Validate the contact form end to end without sending real email.
-        env: { CONTACT_DRY_RUN: "1" },
+        // The contact browser test intercepts Web3Forms and uses a dummy key.
+        env: {
+          CONTACT_DRY_RUN: "",
+          WEB3FORMS_ACCESS_KEY: "playwright-test-form",
+        },
         timeout: 120_000,
       },
 });

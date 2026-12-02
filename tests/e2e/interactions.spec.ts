@@ -21,7 +21,24 @@ test.describe("contact form", () => {
     );
   });
 
-  test("submits to the server action and resets the form", async ({ page }) => {
+  test("validates on the server, submits from the browser and resets the form", async ({
+    page,
+  }, testInfo) => {
+    // Workers share a loopback address. Give each worker a separate limiter bucket.
+    await page.setExtraHTTPHeaders({
+      "x-forwarded-for": `192.0.2.${(testInfo.workerIndex % 254) + 1}`,
+    });
+    const endpoint = "https://api.web3forms.com/submit";
+    await page.route(endpoint, (route) =>
+      route.fulfill({
+        json: { success: true },
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "POST",
+          "access-control-allow-headers": "content-type, x-forwarded-for",
+        },
+      }),
+    );
     await page.getByLabel("Name").fill("Ada");
     await page.getByLabel("Email").fill("ada@example.com");
     await page.getByLabel("Message").fill("Hello there");
@@ -29,8 +46,18 @@ test.describe("contact form", () => {
     const actionRequest = page.waitForRequest(
       (req) => req.method() === "POST" && !!req.headers()["next-action"],
     );
+    const providerRequest = page.waitForRequest(
+      (req) => req.url() === endpoint && req.method() === "POST",
+    );
     await page.getByRole("button", { name: /send message/i }).click();
     await actionRequest;
+    expect((await providerRequest).postDataJSON()).toMatchObject({
+      access_key: "playwright-test-form",
+      name: "Ada",
+      email: "ada@example.com",
+      replyto: "ada@example.com",
+      message: "Hello there",
+    });
 
     await expect(page.locator("#contact").getByRole("status")).toHaveText(
       "Message sent successfully!",
@@ -58,17 +85,14 @@ test.describe("contact form without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test.skip(
     ({ browserName, isMobile }) => browserName !== "chromium" || isMobile,
-    "progressive enhancement check runs once",
+    "direct email fallback check runs once",
   );
 
-  test("still submits through the server action", async ({ page }) => {
+  test("offers a direct email fallback", async ({ page }) => {
     await page.goto("/#contact");
-    await page.getByLabel("Name").fill("Ada");
-    await page.getByLabel("Email").fill("ada@example.com");
-    await page.getByLabel("Message").fill("No JS here");
-    await page.getByRole("button", { name: /send message/i }).click();
-    await page.waitForLoadState("load");
-    await expect(page.getByText("Message sent successfully!")).toBeVisible();
+    const email = page.locator('#contact a[href^="mailto:"]');
+    await expect(email).toBeVisible();
+    await expect(email).toHaveAccessibleName(/@/);
   });
 });
 

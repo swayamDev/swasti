@@ -1,7 +1,6 @@
 "use server";
 
 import { headers } from "next/headers";
-import { Resend } from "resend";
 import { PERSONAL_INFO } from "@/utils/constants";
 import { contactLimiter } from "@/utils/contact-limiter";
 import { validateContactForm, type ContactFormData } from "@/utils/validation";
@@ -21,7 +20,13 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-const singleLine = (value: string) => value.replace(/[\r\n]+/g, " ").trim();
+export type ContactValidationResult =
+  | ContactFormState
+  | {
+      status: "ready";
+      accessKey: string;
+      fields: ContactFormData;
+    };
 
 const getClientIp = async () => {
   const h = await headers();
@@ -35,23 +40,34 @@ const getClientIp = async () => {
 export async function sendContactMessage(
   _prev: ContactFormState,
   formData: FormData,
-): Promise<ContactFormState> {
+): Promise<ContactValidationResult> {
+  const readText = (key: string) => {
+    const value = formData.get(key);
+    return typeof value === "string" ? value : "";
+  };
   const fields: ContactFormData = {
-    name: String(formData.get("name") ?? ""),
-    email: String(formData.get("email") ?? ""),
-    message: String(formData.get("message") ?? ""),
+    name: readText("name"),
+    email: readText("email"),
+    message: readText("message"),
   };
 
   // Honeypot: real visitors never see or fill this field. Pretend success.
-  if (String(formData.get("website") ?? "").trim()) {
+  if (readText("website").trim()) {
     return { status: "success", message: "Message sent successfully!" };
   }
 
   const error = validateContactForm(fields);
   if (error) return { status: "error", message: error, fields };
 
-  // Used by E2E tests and Lighthouse CI: never sends email and skips the
-  // per-IP rate limit (every test shares one IP).
+  if (/[<>,;:"()\\[\]]|\p{Cc}/u.test(fields.email.trim())) {
+    return {
+      status: "error",
+      message: "Please enter a valid email address.",
+      fields,
+    };
+  }
+
+  // Lighthouse CI can validate without sending mail or consuming the rate limit.
   if (process.env.CONTACT_DRY_RUN === "1") {
     return { status: "success", message: "Message sent successfully!" };
   }
@@ -64,9 +80,8 @@ export async function sendContactMessage(
     };
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.error("[contact] RESEND_API_KEY is not set");
+  const accessKey = process.env.WEB3FORMS_ACCESS_KEY?.trim();
+  if (!accessKey || accessKey === "your_web3forms_access_key") {
     return {
       status: "error",
       message: `Sorry, the form isn't available right now. Please email ${PERSONAL_INFO.email} directly.`,
@@ -74,38 +89,20 @@ export async function sendContactMessage(
     };
   }
 
-  const name = singleLine(fields.name);
-  const email = fields.email.trim();
-  const message = fields.message.trim();
-
-  try {
-    const resend = new Resend(apiKey);
-    const { error: sendError } = await resend.emails.send({
-      from:
-        process.env.CONTACT_FROM_EMAIL ?? "Portfolio <onboarding@resend.dev>",
-      to: process.env.CONTACT_TO_EMAIL ?? PERSONAL_INFO.email,
-      replyTo: email,
-      subject: `New portfolio message from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
-      html: `<p><strong>Name:</strong> ${escapeHtml(name)}<br/><strong>Email:</strong> ${escapeHtml(email)}</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`,
-    });
-
-    if (sendError) {
-      console.error("[contact] Resend error:", sendError);
-      return {
-        status: "error",
-        message: "Sorry, your message couldn't be sent. Please try again.",
-        fields,
-      };
-    }
-  } catch (err) {
-    console.error("[contact] Unexpected error:", err);
-    return {
-      status: "error",
-      message: "Sorry, your message couldn't be sent. Please try again.",
-      fields,
-    };
-  }
-
-  return { status: "success", message: "Message sent successfully!" };
+  return {
+    status: "ready",
+    accessKey,
+    fields: {
+      name: escapeHtml(fields.name.trim().replace(/\p{Cc}+/gu, " ")),
+      email: fields.email.trim(),
+      message: escapeHtml(
+        fields.message
+          .trim()
+          .replace(/\r\n?/g, "\n")
+          .replace(/\p{Cc}/gu, (char) =>
+            char === "\n" || char === "\t" ? char : "",
+          ),
+      ),
+    },
+  };
 }
