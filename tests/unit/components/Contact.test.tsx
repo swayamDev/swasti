@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ContactFormState } from "@/app/actions/contact";
 import Contact from "@/components/sections/Contact";
 import ContactForm from "@/components/ui/ContactForm";
@@ -11,6 +11,14 @@ vi.mock("@/app/actions/contact", () => ({
 }));
 
 type Action = (p: ContactFormState, f: FormData) => Promise<ContactFormState>;
+
+const ready = {
+  status: "ready" as const,
+  accessKey: "test-form-key",
+  fields: { name: "Ada", email: "ada@example.com", message: "Hi" },
+};
+
+afterEach(() => vi.unstubAllGlobals());
 
 const fill = async (
   user: ReturnType<typeof userEvent.setup>,
@@ -65,6 +73,69 @@ describe("Contact section", () => {
 });
 
 describe("ContactForm", () => {
+  it("posts validated data to Web3Forms once while delivery is pending", async () => {
+    let resolve!: (response: Response) => void;
+    const fetchMock = vi.fn(
+      () => new Promise<Response>((done) => (resolve = done)),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const action = vi.fn().mockResolvedValue(ready);
+    const { container } = render(<ContactForm action={action} />);
+    await fill(userEvent.setup(), ready.fields);
+
+    const form = container.querySelector("form")!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.web3forms.com/submit",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          access_key: ready.accessKey,
+          ...ready.fields,
+          replyto: ready.fields.email,
+          subject: "New portfolio message",
+          botcheck: false,
+        }),
+      }),
+    );
+    expect(screen.getByRole("button", { name: /sending/i })).toBeDisabled();
+    resolve(Response.json({ success: true }));
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Message sent successfully!",
+    );
+  });
+
+  it.each([
+    [429, "{}", "Too many messages"],
+    [403, "{}", "couldn't be sent"],
+    [200, '{"success":false,"message":"provider details"}', "couldn't be sent"],
+    [200, "<html>invalid response</html>", "couldn't be sent"],
+  ])("handles provider response %i safely", async (status, body, message) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(body, { status })),
+    );
+    render(<ContactForm action={vi.fn().mockResolvedValue(ready)} />);
+    await fill(userEvent.setup(), ready.fields);
+    await submit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(screen.getByLabelText("Message")).toHaveValue(ready.fields.message);
+  });
+
+  it("handles a failed network request", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    render(<ContactForm action={vi.fn().mockResolvedValue(ready)} />);
+    await fill(userEvent.setup(), ready.fields);
+    await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "couldn't be sent",
+    );
+  });
+
   it("shows client-side errors without calling the server", async () => {
     const action = vi.fn<Action>();
     const user = userEvent.setup();

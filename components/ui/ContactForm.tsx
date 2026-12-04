@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { BiSolidPaperPlane } from "react-icons/bi";
 import {
   sendContactMessage,
   type ContactFormState,
+  type ContactValidationResult,
 } from "@/app/actions/contact";
 import {
   CONTACT_LIMITS,
@@ -18,19 +19,79 @@ const inputClass =
   "focus:border-primary/50 focus:ring-primary/50 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-white/40 transition-all duration-300 focus:ring-2 focus:outline-none disabled:opacity-60";
 
 type ContactFormProps = {
-  /** Injectable for tests; defaults to the Resend Server Action. */
+  /** Injectable for tests; defaults to the contact validation Server Action. */
   action?: (
     prev: ContactFormState,
     formData: FormData,
-  ) => Promise<ContactFormState>;
+  ) => Promise<ContactValidationResult>;
 };
 
 const ContactForm = ({ action = sendContactMessage }: ContactFormProps) => {
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const submitting = useRef(false);
+  const [state, formAction, pending] = useActionState(
+    async (
+      previous: ContactFormState,
+      formData: FormData,
+    ): Promise<ContactFormState> => {
+      const fields = {
+        name: String(formData.get("name") ?? ""),
+        email: String(formData.get("email") ?? ""),
+        message: String(formData.get("message") ?? ""),
+      };
+      const failure: ContactFormState = {
+        status: "error",
+        message: "Sorry, your message couldn't be sent. Please try again.",
+        fields,
+      };
+
+      try {
+        const result = await action(previous, formData);
+        if (result.status !== "ready") return result;
+
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            access_key: result.accessKey,
+            ...result.fields,
+            replyto: result.fields.email,
+            subject: "New portfolio message",
+            botcheck: false,
+          }),
+          signal: AbortSignal.timeout(10000),
+          redirect: "error",
+        });
+
+        if (response.status === 429) {
+          return {
+            ...failure,
+            message: "Too many messages. Please try again later.",
+          };
+        }
+        if (!response.ok || (await response.json())?.success !== true) {
+          return failure;
+        }
+        return { status: "success", message: "Message sent successfully!" };
+      } catch {
+        return failure;
+      } finally {
+        submitting.current = false;
+      }
+    },
+    initialState,
+  );
   // Instant client-side feedback; the server re-validates everything.
   const [clientError, setClientError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    if (submitting.current || pending) {
+      e.preventDefault();
+      return;
+    }
+
     const fields = new FormData(e.currentTarget);
     const data: ContactFormData = {
       name: String(fields.get("name") ?? ""),
@@ -43,6 +104,7 @@ const ContactForm = ({ action = sendContactMessage }: ContactFormProps) => {
       setClientError(error);
       return;
     }
+    submitting.current = true;
     setClientError(null);
   };
 

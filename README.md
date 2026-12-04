@@ -5,13 +5,11 @@
 
 Personal portfolio of Swasti Priyadarshi Swain, an AI/ML Engineer and Data Scientist based in Bhubaneswar, Odisha. A single-page site built with Next.js, focused on speed, accessibility and clean design.
 
-> Not deployed yet. A live link will be added here after launch.
-
 ## Features
 
 - Sections for About, Skills, Projects, Services, Testimonials and Contact
 - Category filters and swipeable carousels for projects and testimonials
-- Working contact form powered by [Resend](https://resend.com), with spam protection
+- Working contact form powered by [Web3Forms](https://web3forms.com), with spam protection
 - Fully responsive, from 320 px phones to 2560 px screens
 - SEO ready: Open Graph image, structured data, sitemap, robots.txt and web manifest
 - Accessible to WCAG 2.2 AA, with keyboard navigation and reduced motion support
@@ -25,7 +23,7 @@ Personal portfolio of Swasti Priyadarshi Swain, an AI/ML Engineer and Data Scien
 | Framework | Next.js 16 (App Router), React 19             |
 | Language  | TypeScript 6 (strict)                         |
 | Styling   | Tailwind CSS 4                                |
-| Email     | Resend                                        |
+| Email     | Web3Forms                                     |
 | Testing   | Vitest, Testing Library, Playwright, axe-core |
 | Quality   | ESLint, Prettier, Lighthouse CI               |
 | Hosting   | Vercel, with Analytics and Speed Insights     |
@@ -56,15 +54,20 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 Set these in `.env.local` for development and in your hosting provider for production.
 
-| Variable                          | Needed for | Purpose                                                           |
-| --------------------------------- | ---------- | ----------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`            | Production | Public site URL for canonical links, sharing and the sitemap      |
-| `RESEND_API_KEY`                  | Contact    | Resend API key                                                    |
-| `CONTACT_FROM_EMAIL`              | Contact    | Sender address on a domain verified in Resend                     |
-| `CONTACT_TO_EMAIL`                | Contact    | Inbox that receives messages (defaults to the email in constants) |
-| `NEXT_PUBLIC_GOOGLE_VERIFICATION` | Optional   | Google Search Console verification token                          |
+| Variable                          | Needed for | Purpose                                                      |
+| --------------------------------- | ---------- | ------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`            | Production | Public site URL for canonical links, sharing and the sitemap |
+| `WEB3FORMS_ACCESS_KEY`            | Contact    | Public form key tied to the receiving inbox                  |
+| `NEXT_PUBLIC_GOOGLE_VERIFICATION` | Optional   | Google Search Console verification token                     |
 
-Until a domain is verified in Resend, messages can only be delivered to the email address on your Resend account.
+### Web3Forms setup
+
+1. Create a free form at [Web3Forms](https://web3forms.com/) and verify the email address that should receive messages.
+2. Set `WEB3FORMS_ACCESS_KEY` in `.env.local` and restart the development server. Keep real keys and local environment files out of Git.
+3. Add the same variable under **Project Settings > Environment Variables** in Vercel for **Production**, then redeploy. Add it to **Preview** if preview deployments should send messages. Leave `CONTACT_DRY_RUN` unset on deployments that should deliver email.
+4. Submit one test from the deployed `*.vercel.app` URL. Check for a success response, confirm the message in the inbox, and verify that Reply addresses the visitor.
+
+The server action validates and sanitizes the site's submissions and applies a honeypot and per-instance rate limit. The browser sends approved submissions directly to Web3Forms using its public form key. Web3Forms applies its own spam filtering to direct requests and allows 250 submissions per month on the [free plan](https://web3forms.com/pricing). Web3Forms supports [Vercel](https://web3forms.com/platforms/vercel-contact-form) and may [block some hosting subdomains](https://docs.web3forms.com/getting-started/troubleshooting), so verify the exact production URL. Visitors with JavaScript disabled can use the direct email link.
 
 ## Scripts
 
